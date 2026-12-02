@@ -1,0 +1,173 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Шариковая Горка</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#2a1a40;--mut:#7a6090;--acc:#ff5a8a}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#fff3dc;color:var(--ink);font-family:'Nunito',system-ui,sans-serif}
+.wrap{max-width:1260px;margin:0 auto;padding:10px 14px 20px}
+h1{margin:2px 0 8px;font-weight:900;font-size:clamp(24px,4.5vw,38px);text-align:center;color:#6a3ac8}
+h1 em{font-style:normal;color:var(--acc)}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:10px;align-items:start}
+@media(max-width:1000px){.main{grid-template-columns:1fr}}
+#cvWrap{position:relative;width:100%;aspect-ratio:1000/620;border-radius:18px;overflow:hidden;border:4px solid var(--ink);box-shadow:4px 6px 0 var(--ink);touch-action:none;background:#fffaf0}
+#cv{width:100%;height:100%;display:block;cursor:crosshair}
+.panel{background:#fff;border:3px solid var(--ink);border-radius:14px;padding:8px;box-shadow:3px 4px 0 var(--ink);margin-bottom:10px}
+.panel h4{margin:2px 0 6px;font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.btn{font:inherit;font-weight:900;font-size:12.5px;border:2.5px solid var(--ink);border-radius:10px;padding:6px 6px;cursor:pointer;background:#fff;color:var(--ink);text-align:left;line-height:1.15}
+.btn:hover{background:#f6eeff}.btn.on{background:#7a4ae8;color:#fff}
+.row{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:5px}
+.row .btn{flex:1;text-align:center}
+#info{font-size:14px;font-weight:800;line-height:1.5;min-height:44px}
+#info b{color:#7a4ae8}
+</style></head><body>
+<div class="wrap">
+<h1>🔮 Шариковая <em>Горка</em></h1>
+<div class="main">
+ <div><div id="cvWrap"><canvas id="cv" width="1000" height="620"></canvas></div><div class="panel" style="margin-top:12px" id="info"></div></div>
+ <div>
+  <div class="panel"><h4>Строить</h4><div class="grid" id="tools"></div></div>
+  <div class="panel"><h4>Размер шариков</h4><div class="row" id="sizes"></div></div>
+  <div class="panel"><h4>Управление</h4>
+   <div class="row"><button class="btn" id="rain">🌧 Дождь шариков</button></div>
+   <div class="row"><button class="btn" id="undo">↩ Отменить</button><button class="btn" id="pause">⏸ Пауза</button></div>
+   <div class="row"><button class="btn" id="floorB">🟫 Пол</button><button class="btn" id="moon">🌙 Луна</button></div>
+   <div class="row"><button class="btn" id="clrB">🧹 Убрать шарики</button><button class="btn" id="clrA">🗑 Всё</button></div></div>
+  <div class="panel"><h4>Готовые горки</h4><div class="grid" id="scenes" style="grid-template-columns:1fr"></div></div>
+ </div>
+</div></div>
+<script>
+const $=id=>document.getElementById(id);
+const cv=$('cv'),g=cv.getContext('2d');const W=1000,H=620,TH=4;
+let segs=[],bumps=[],tubes=[],fans=[],ports=[],goals=[],spins=[],balls=[],parts=[];
+let tool='ramp',bsize=1,floor=true,moon=false,paused=false,T=0,score=0,hist=[],pendPort=null;
+const SIZES=[7,11,16];
+const COLS=['#ff4f6a','#ffaa2a','#ffd83a','#4ad86a','#3ab0ff','#8a5aff','#ff6ad8','#2ad8c8'];
+const KIND={wall:{c:'#c8853e',e:.3,f:.0005},bouncy:{c:'#ff4f9a'},ice:{c:'#7ad8ff',e:.15,f:0},conv:{c:'#4a4a5a',e:.2,f:0}};
+const TOOLS={ramp:['🪵 Горка','Тяни мышкой — получится деревянная горка.'],pen:['✏️ Рисовать','Рисуй любую дорожку для шариков от руки!'],bouncy:['🟣 Батут','Шарики отскакивают от батута высоко-высоко!'],ice:['🧊 Лёд','По льду шарики катятся быстро, совсем без трения.'],conv:['➡️ Конвейер','Тяни в ту сторону, куда должна ехать лента.'],bump:['🔴 Отбойник','Круглый отбойник, как в пинболе: бум — и шарик летит!'],tube:['🧪 Труба','Труба сама выпускает шарики. Тяни, чтобы задать направление и силу.'],fan:['🌀 Вентилятор','Тяни в сторону, куда дуть. Ветер сдувает шарики!'],spin:['🎡 Мельница','Мельница крутится и подкидывает шарики.'],port:['🌀 Портал','Кликни два раза: вход и выход. Шарик телепортируется!'],goal:['🧺 Корзина','Поймай шарики в корзину — будут очки!'],ball:['🔮 Шарик','Кликай — появится шарик. Зажми — сыпь много!'],hand:['✋ Рука','Хватай шарик и кидай его!'],erase:['🧽 Ластик','Води по деталям, чтобы стереть их.']};
+// ---------- физика ----------
+function addBall(x,y,vx=0,vy=0,r){balls.push({x,y,vx,vy,r:r||SIZES[bsize]*(.9+Math.random()*.2),c:COLS[Math.random()*COLS.length|0],pc:0,gin:0});if(balls.length>450)balls.splice(0,balls.length-450);}
+function colSeg(b,ax,ay,bx,by,kind,dir,cx,cy,w){const dx=bx-ax,dy=by-ay,l2=dx*dx+dy*dy;if(!l2)return;let t=((b.x-ax)*dx+(b.y-ay)*dy)/l2;t=t<0?0:t>1?1:t;const px=ax+dx*t,py=ay+dy*t;let nx=b.x-px,ny=b.y-py;const d2=nx*nx+ny*ny,R=b.r+TH;if(d2>=R*R||d2<1e-6)return;const d=Math.sqrt(d2);nx/=d;ny/=d;b.x=px+nx*R;b.y=py+ny*R;
+ let svx=0,svy=0;if(w){svx=-w*(py-cy);svy=w*(px-cx);}
+ const l=Math.sqrt(l2),ux=dx/l,uy=dy/l;const rvx=b.vx-svx,rvy=b.vy-svy;let vn=rvx*nx+rvy*ny,vu=rvx*ux+rvy*uy;const K=KIND[kind]||KIND.wall;
+ if(vn<0){if(kind=='bouncy'){vn=Math.max(-vn*1.02,520);hit(px,py,'#ff4f9a',3);}else{vn=-vn*K.e;if(vn<25)vn=0;}}
+ vu*=1-(K.f||0);if(kind=='conv')vu+=(dir*280-vu)*.25;
+ b.vx=svx+ux*vu+nx*vn;b.vy=svy+uy*vu+ny*vn;}
+function hit(x,y,c,n){for(let k=0;k<n;k++)parts.push({x,y,vx:(Math.random()-.5)*160,vy:(Math.random()-.5)*160,l:.5,c});}
+const GW=48;function goalWalls(q){return[[q.x-GW-4,q.y,q.x-GW,q.y+62],[q.x-GW,q.y+62,q.x+GW,q.y+62],[q.x+GW,q.y+62,q.x+GW+4,q.y]];}
+function spinBlades(s){const out=[];for(let k=0;k<4;k++){const a=s.a+k*Math.PI/2;out.push([s.x,s.y,s.x+Math.cos(a)*s.r,s.y+Math.sin(a)*s.r]);}return out;}
+function step(dt){const G=moon?260:900;
+ for(const s of spins)s.a+=s.w*dt;
+ for(const b of balls){b.vy+=G*dt;
+  for(const f of fans){const rx=b.x-f.x,ry=b.y-f.y,al=rx*f.dx+ry*f.dy,pe=rx*-f.dy+ry*f.dx;if(al>0&&al<260&&Math.abs(pe)<48){const s=1900*(1-al/260*.6);b.vx+=f.dx*s*dt;b.vy+=f.dy*s*dt;}}
+  const sp=Math.hypot(b.vx,b.vy);if(sp>1400){b.vx*=1400/sp;b.vy*=1400/sp;}
+  b.vx*=1-.02*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;
+  for(const s of segs)colSeg(b,s.x1,s.y1,s.x2,s.y2,s.k,s.d);
+  for(const q of goals)for(const w of goalWalls(q))colSeg(b,...w,'wall');
+  for(const s of spins)for(const w of spinBlades(s))colSeg(b,...w,'wall',0,s.x,s.y,s.w);
+  if(floor)colSeg(b,-50,H-6,W+50,H-6,'wall');
+  for(const u of bumps){const dx=b.x-u.x,dy=b.y-u.y,d=Math.hypot(dx,dy),R=b.r+u.r;if(d<R&&d>0){const nx=dx/d,ny=dy/d;b.x=u.x+nx*R;b.y=u.y+ny*R;const vn=b.vx*nx+b.vy*ny;if(vn<0){const nv=Math.max(-vn*1.1,480);b.vx+=nx*(nv-vn);b.vy+=ny*(nv-vn);u.fl=1;hit(b.x,b.y,'#ffd83a',4);}}}
+  for(const u of tubes){const dx=b.x-u.x,dy=b.y-u.y,d=Math.hypot(dx,dy),R=b.r+16;if(d<R&&d>0&&b.age>.3){const nx=dx/d,ny=dy/d;b.x=u.x+nx*R;b.y=u.y+ny*R;const vn=b.vx*nx+b.vy*ny;if(vn<0){b.vx-=nx*vn*1.3;b.vy-=ny*vn*1.3;}}}
+ }
+ // шарик-шарик
+ const n=balls.length;const cell=36,grid=new Map();for(let i=0;i<n;i++){const b=balls[i];const k=((b.x/cell|0)+100)*1000+((b.y/cell|0)+100);let a=grid.get(k);if(!a)grid.set(k,a=[]);a.push(i);}
+ for(let i=0;i<n;i++){const a=balls[i];const cx=(a.x/cell|0)+100,cy=(a.y/cell|0)+100;for(let ox=-1;ox<=1;ox++)for(let oy=-1;oy<=1;oy++){const l=grid.get((cx+ox)*1000+cy+oy);if(!l)continue;for(const j of l){if(j<=i)continue;const b=balls[j];const dx=b.x-a.x,dy=b.y-a.y,d2=dx*dx+dy*dy,R=a.r+b.r;if(d2<R*R&&d2>1e-6){const d=Math.sqrt(d2),nx=dx/d,ny=dy/d,ma=a.r*a.r,mb=b.r*b.r,ov=R-d;a.x-=nx*ov*mb/(ma+mb);a.y-=ny*ov*mb/(ma+mb);b.x+=nx*ov*ma/(ma+mb);b.y+=ny*ov*ma/(ma+mb);const rv=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(rv<0){const j2=-(1.4)*rv/(1/ma+1/mb);a.vx-=j2/ma*nx;a.vy-=j2/ma*ny;b.vx+=j2/mb*nx;b.vy+=j2/mb*ny;}}}}}}
+function upd(dt){T+=dt;const N=4;for(let k=0;k<N;k++)step(dt/N);
+ for(const b of balls){b.age=(b.age||0)+dt;b.pc-=dt;
+  for(const p of ports)if(b.pc<=0){if(Math.hypot(b.x-p.ax,b.y-p.ay)<22){b.x=p.bx;b.y=p.by;b.pc=.6;hit(p.bx,p.by,'#3ab0ff',8);}else if(Math.hypot(b.x-p.bx,b.y-p.by)<22){b.x=p.ax;b.y=p.ay;b.pc=.6;hit(p.ax,p.ay,'#ff8a2a',8);}}
+  let inG=false;for(const q of goals)if(b.x>q.x-GW+2&&b.x<q.x+GW-2&&b.y>q.y+18&&b.y<q.y+62){inG=true;b.gin+=dt;if(b.gin>.35){b.dead=true;q.n++;score++;q.fl=1;for(let k=0;k<10;k++)parts.push({x:b.x,y:b.y,vx:(Math.random()-.5)*220,vy:-Math.random()*260,l:.9,c:COLS[k%COLS.length],star:1});}}if(!inG)b.gin=0;
+  if(b.y>H+60||b.x<-80||b.x>W+80||isNaN(b.x))b.dead=true;}
+ balls=balls.filter(b=>!b.dead);
+ for(const u of tubes){u.t-=dt;if(u.t<=0){u.t=u.every;addBall(u.x+u.dx*20,u.y+u.dy*20,u.dx*u.sp,u.dy*u.sp,SIZES[u.sz]);}}
+ for(const u of bumps)u.fl=Math.max(0,(u.fl||0)-dt*4);for(const q of goals)q.fl=Math.max(0,(q.fl||0)-dt*2);
+ for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=400*dt;p.l-=dt;}parts=parts.filter(p=>p.l>0);if(parts.length>500)parts.splice(0,parts.length-500);}
+// ---------- рисование ----------
+function line(x1,y1,x2,y2,c,w){g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();}
+function drawSeg(s){g.lineCap='round';const K=KIND[s.k];
+ if(s.k=='wall'){line(s.x1,s.y1+2,s.x2,s.y2+2,'#7a4a1e',TH*2+2);line(s.x1,s.y1,s.x2,s.y2,K.c,TH*2);}
+ else if(s.k=='bouncy'){line(s.x1,s.y1,s.x2,s.y2,'#b02a6a',TH*2+3);line(s.x1,s.y1,s.x2,s.y2,K.c,TH*2);g.setLineDash([4,6]);line(s.x1,s.y1,s.x2,s.y2,'#fff',2);g.setLineDash([]);}
+ else if(s.k=='ice'){line(s.x1,s.y1,s.x2,s.y2,'#3a9ad8',TH*2+2);line(s.x1,s.y1,s.x2,s.y2,K.c,TH*2);line(s.x1,s.y1-2,s.x2,s.y2-2,'rgba(255,255,255,.8)',2);}
+ else{line(s.x1,s.y1,s.x2,s.y2,'#222',TH*2+3);g.setLineDash([6,6]);g.lineDashOffset=-T*40*s.d*(s.x2>s.x1?1:1);g.lineCap='butt';line(s.x1,s.y1,s.x2,s.y2,'#ffd83a',TH);g.setLineDash([]);g.lineCap='round';for(const e of[[s.x1,s.y1],[s.x2,s.y2]]){g.fillStyle='#888';g.beginPath();g.arc(e[0],e[1],5,0,7);g.fill();}}}
+function render(){g.fillStyle='#fffaf0';g.fillRect(0,0,W,H);g.strokeStyle='rgba(122,74,232,.07)';g.lineWidth=1;for(let x=0;x<W;x+=40){g.beginPath();g.moveTo(x,0);g.lineTo(x,H);g.stroke();}for(let y=0;y<H;y+=40){g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke();}
+ if(floor){g.fillStyle='#c8853e';g.fillRect(0,H-6,W,6);}
+ for(const f of fans){g.save();g.translate(f.x,f.y);g.rotate(Math.atan2(f.dy,f.dx));g.strokeStyle='rgba(90,170,255,.35)';g.lineWidth=2;for(let k=0;k<6;k++){const o=((T*260+k*45)%260);g.beginPath();g.moveTo(o,(k-2.5)*16);g.lineTo(o+22,(k-2.5)*16);g.stroke();}g.fillStyle='#5a6a7a';g.fillRect(-14,-30,10,60);g.fillStyle='#8ac8ff';for(let k=0;k<3;k++){const a=T*20+k*2.1;g.beginPath();g.ellipse(-4,Math.sin(a)*22,4,10*Math.abs(Math.cos(a))+2,0,0,7);g.fill();}g.restore();}
+ for(const s of segs)drawSeg(s);
+ for(const s of spins){g.lineCap='round';for(const w of spinBlades(s)){line(...w,'#2a7a4a',TH*2+2);line(...w,'#4ad86a',TH*2);}g.fillStyle='#2a7a4a';g.beginPath();g.arc(s.x,s.y,9,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(s.x,s.y,3,0,7);g.fill();}
+ for(const u of bumps){g.fillStyle=u.fl>0?'#fff27a':'#ff4f6a';g.beginPath();g.arc(u.x,u.y,u.r+u.fl*4,0,7);g.fill();g.strokeStyle='#a01a3a';g.lineWidth=4;g.stroke();g.fillStyle='#fff';g.beginPath();g.arc(u.x,u.y,u.r*.45,0,7);g.fill();g.fillStyle='#ff4f6a';g.font='900 13px Nunito,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('★',u.x,u.y+1);}
+ for(const p of ports){for(const[x,y,c]of[[p.ax,p.ay,'#ff8a2a'],[p.bx,p.by,'#3ab0ff']]){g.strokeStyle=c;g.lineWidth=5;g.beginPath();g.arc(x,y,20,0,7);g.stroke();g.lineWidth=2;g.beginPath();g.arc(x,y,12,T*4,T*4+4);g.stroke();}g.strokeStyle='rgba(122,74,232,.15)';g.setLineDash([4,8]);g.lineWidth=2;line(p.ax,p.ay,p.bx,p.by,'rgba(122,74,232,.15)',2);g.setLineDash([]);}
+ if(pendPort){g.strokeStyle='#ff8a2a';g.lineWidth=5;g.beginPath();g.arc(pendPort.x,pendPort.y,20,0,7);g.stroke();}
+ for(const b of balls){g.fillStyle=b.c;g.beginPath();g.arc(b.x,b.y,b.r,0,7);g.fill();g.fillStyle='rgba(0,0,0,.18)';g.beginPath();g.arc(b.x+b.r*.15,b.y+b.r*.15,b.r*.85,.2,1.9);g.fill();g.fillStyle='rgba(255,255,255,.75)';g.beginPath();g.arc(b.x-b.r*.35,b.y-b.r*.35,b.r*.3,0,7);g.fill();}
+ for(const u of tubes){g.save();g.translate(u.x,u.y);g.rotate(Math.atan2(u.dy,u.dx));g.fillStyle='#6a7a9a';g.fillRect(-18,-15,40,30);g.fillStyle='#8a9aba';g.fillRect(18,-18,8,36);g.fillStyle='rgba(255,255,255,.3)';g.fillRect(-16,-12,36,6);g.restore();g.fillStyle='#fff';g.font='900 11px Nunito,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('🔮',u.x,u.y);}
+ for(const q of goals){g.lineCap='round';for(const w of goalWalls(q)){line(...w,'#3a7a2a',TH*2+2);line(...w,q.fl>0?'#c8ff6a':'#6ac84a',TH*2);}g.fillStyle='rgba(106,200,74,.15)';g.fillRect(q.x-GW+2,q.y+10,GW*2-4,50);g.fillStyle='#3a7a2a';g.font='900 18px Nunito,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(q.n,q.x,q.y+40);}
+ for(const p of parts){g.globalAlpha=Math.min(1,p.l*2);g.fillStyle=p.c;if(p.star){g.font='14px sans-serif';g.textAlign='center';g.fillText('★',p.x,p.y);}else g.fillRect(p.x-2,p.y-2,4,4);}g.globalAlpha=1;
+ // превью
+ if(drag&&drag.preview){const d=drag;if(['ramp','bouncy','ice','conv'].includes(tool)){g.globalAlpha=.6;drawSeg({x1:d.x0,y1:d.y0,x2:d.x,y2:d.y,k:tool=='ramp'?'wall':tool,d:1});g.globalAlpha=1;}else{g.strokeStyle='rgba(122,74,232,.6)';g.setLineDash([6,6]);g.lineWidth=3;g.beginPath();g.moveTo(d.x0,d.y0);g.lineTo(d.x,d.y);g.stroke();g.setLineDash([]);}}
+ if(tool=='erase'&&mouse){g.strokeStyle='rgba(255,79,106,.6)';g.lineWidth=2;g.beginPath();g.arc(mouse[0],mouse[1],20,0,7);g.stroke();}
+ g.fillStyle='rgba(42,26,64,.8)';g.font='900 17px Nunito,sans-serif';g.textAlign='left';g.textBaseline='top';g.fillText('⭐ Очки: '+score+'   🔮 Шариков: '+balls.length,12,10);
+ if(paused){g.fillStyle='rgba(42,26,64,.5)';g.fillRect(0,0,W,H);g.fillStyle='#fff';g.font='900 42px Nunito,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('ПАУЗА',W/2,H/2-14);g.font='800 17px Nunito,sans-serif';g.fillText('P — продолжить   •   P P — убрать шарики и заново',W/2,H/2+26);}}
+// ---------- ввод ----------
+let drag=null,mouse=null,grab=null,lastBallT=0;
+function mpos(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H];}
+function put(arr,o){arr.push(o);hist.push([arr,o]);if(hist.length>200)hist.shift();}
+function eraseAt(x,y){const R=20;const dseg=(s)=>{const dx=s.x2-s.x1,dy=s.y2-s.y1,l2=dx*dx+dy*dy||1;let t=((x-s.x1)*dx+(y-s.y1)*dy)/l2;t=Math.max(0,Math.min(1,t));return Math.hypot(x-s.x1-dx*t,y-s.y1-dy*t);};
+ segs=segs.filter(s=>dseg(s)>R);bumps=bumps.filter(u=>Math.hypot(u.x-x,u.y-y)>u.r+R);tubes=tubes.filter(u=>Math.hypot(u.x-x,u.y-y)>R+16);fans=fans.filter(u=>Math.hypot(u.x-x,u.y-y)>R+20);ports=ports.filter(p=>Math.hypot(p.ax-x,p.ay-y)>R+18&&Math.hypot(p.bx-x,p.by-y)>R+18);goals=goals.filter(q=>!(x>q.x-GW-10&&x<q.x+GW+10&&y>q.y-15&&y<q.y+75));spins=spins.filter(s=>Math.hypot(s.x-x,s.y-y)>s.r);balls=balls.filter(b=>Math.hypot(b.x-x,b.y-y)>b.r+R);}
+cv.addEventListener('pointerdown',e=>{e.preventDefault();cv.setPointerCapture(e.pointerId);const[x,y]=mpos(e);mouse=[x,y];
+ drag={x0:x,y0:y,x,y,lx:x,ly:y,preview:['ramp','bouncy','ice','conv','tube','fan'].includes(tool)};
+ if(tool=='ball'){addBall(x,y);lastBallT=performance.now();}
+ else if(tool=='bump')put(bumps,{x,y,r:24,fl:0});
+ else if(tool=='spin'){put(spins,{x,y,r:62,a:0,w:(spins.length%2?-1:1)*1.6});}
+ else if(tool=='goal')put(goals,{x,y:y-30,n:0,fl:0});
+ else if(tool=='port'){if(!pendPort)pendPort={x,y};else{put(ports,{ax:pendPort.x,ay:pendPort.y,bx:x,by:y});pendPort=null;}}
+ else if(tool=='hand'){let best=null,bd=30;for(const b of balls){const d=Math.hypot(b.x-x,b.y-y);if(d<bd){bd=d;best=b;}}grab=best;if(grab)grab.hist=[[x,y,performance.now()]];}
+ else if(tool=='erase')eraseAt(x,y);});
+cv.addEventListener('pointermove',e=>{const[x,y]=mpos(e);mouse=[x,y];if(!drag)return;drag.x=x;drag.y=y;
+ if(tool=='pen'&&Math.hypot(x-drag.lx,y-drag.ly)>16){put(segs,{x1:drag.lx,y1:drag.ly,x2:x,y2:y,k:'wall',d:1});drag.lx=x;drag.ly=y;}
+ if(tool=='ball'&&performance.now()-lastBallT>70){addBall(x+(Math.random()-.5)*6,y);lastBallT=performance.now();}
+ if(tool=='erase')eraseAt(x,y);
+ if(tool=='hand'&&grab){grab.x=x;grab.y=y;grab.vx=0;grab.vy=0;grab.hist.push([x,y,performance.now()]);if(grab.hist.length>5)grab.hist.shift();}});
+cv.addEventListener('pointerleave',()=>{mouse=null;});
+function endDrag(){if(!drag)return;const d=drag;const L=Math.hypot(d.x-d.x0,d.y-d.y0);
+ if(['ramp','bouncy','ice','conv'].includes(tool)&&L>14)put(segs,{x1:d.x0,y1:d.y0,x2:d.x,y2:d.y,k:tool=='ramp'?'wall':tool,d:1});
+ if(tool=='tube'){let dx=0,dy=1,sp=60;if(L>14){dx=(d.x-d.x0)/L;dy=(d.y-d.y0)/L;sp=Math.min(700,L*3);}put(tubes,{x:d.x0,y:d.y0,dx,dy,sp,every:.45,t:0,sz:bsize});}
+ if(tool=='fan'){let dx=0,dy=-1;if(L>14){dx=(d.x-d.x0)/L;dy=(d.y-d.y0)/L;}put(fans,{x:d.x0,y:d.y0,dx,dy});}
+ if(tool=='hand'&&grab){const h=grab.hist;if(h.length>1){const a=h[0],b=h[h.length-1],dt=Math.max(16,b[2]-a[2])/1000;grab.vx=(b[0]-a[0])/dt;grab.vy=(b[1]-a[1])/dt;}grab=null;}
+ drag=null;}
+cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',endDrag);
+// ---------- интерфейс ----------
+function info(t){$('info').innerHTML=t;}
+function buildTools(){const el=$('tools');el.innerHTML='';for(const k in TOOLS){const b=document.createElement('button');b.className='btn'+(tool===k?' on':'');b.textContent=TOOLS[k][0];b.onclick=()=>{tool=k;pendPort=null;buildTools();info('<b>'+TOOLS[k][0]+'</b> — '+TOOLS[k][1]);};el.appendChild(b);}}
+function buildSizes(){const el=$('sizes');el.innerHTML='';['Малые','Средние','Большие'].forEach((n,i)=>{const b=document.createElement('button');b.className='btn'+(bsize===i?' on':'');b.textContent=['•','●','⬤'][i]+' '+n;b.onclick=()=>{bsize=i;buildSizes();};el.appendChild(b);});}
+function rain(){for(let k=0;k<30;k++)addBall(40+Math.random()*(W-80),-10-Math.random()*200,(Math.random()-.5)*60,0);}
+$('rain').onclick=rain;
+$('undo').onclick=undo;function undo(){const h=hist.pop();if(!h)return;const i=h[0].indexOf(h[1]);if(i>=0)h[0].splice(i,1);}
+function setPause(v){paused=v;$('pause').classList.toggle('on',paused);}
+$('pause').onclick=()=>setPause(!paused);
+$('floorB').onclick=()=>{floor=!floor;$('floorB').classList.toggle('on',floor);};$('moon').onclick=()=>{moon=!moon;$('moon').classList.toggle('on',moon);info(moon?'🌙 На Луне притяжение в 6 раз слабее, чем на Земле — шарики летают медленно и высоко!':'🌍 Снова земная гравитация.');};
+$('clrB').onclick=()=>{balls=[];};$('clrA').onclick=()=>{clearAll();};
+function clearAll(){segs=[];bumps=[];tubes=[];fans=[];ports=[];goals=[];spins=[];balls=[];parts=[];hist=[];pendPort=null;score=0;}
+let lastP=0;addEventListener('keydown',e=>{if(e.target.tagName=='INPUT')return;
+ if(e.code=='KeyP'){const now=performance.now();if(now-lastP<400&&paused){balls=[];score=0;for(const q of goals)q.n=0;setPause(false);lastP=0;}else{setPause(!paused);lastP=now;}}
+ if(e.code=='Space'){e.preventDefault();rain();}
+ if((e.ctrlKey||e.metaKey)&&e.code=='KeyZ'){e.preventDefault();undo();}});
+// ---------- сценки ----------
+const S=(x1,y1,x2,y2,k='wall',d=1)=>segs.push({x1,y1,x2,y2,k,d});
+const SCENES={
+ 'Зигзаг 〰️':()=>{tubes.push({x:80,y:60,dx:1,dy:0,sp:120,every:.7,t:0,sz:1});for(let i=0;i<3;i++){const y=110+i*140;if(i%2==0)S(40,y,860,y+110);else S(960,y,140,y+110);}S(960,90,960,380);S(40,150,40,420);goals.push({x:915,y:548,n:0,fl:0});info('〰️ Шарики катятся зигзагом вниз прямо в корзину. Добавь свои горки и батуты!');},
+ 'Пинбол 🔴':()=>{tubes.push({x:500,y:50,dx:0,dy:1,sp:80,every:.4,t:0,sz:1});for(let r=0;r<4;r++)for(let c=0;c<(r%2?5:6);c++)bumps.push({x:(r%2?190:110)+c*160,y:160+r*85,r:22,fl:0});S(0,440,440,548,'bouncy');S(1000,440,560,548,'bouncy');goals.push({x:500,y:548,n:0,fl:0});info('🔴 Пинбол! Отбойники подкидывают шарики. Сколько попадёт в корзину?');},
+ 'Батут-шоу 🟣':()=>{for(let i=0;i<6;i++)S(60+i*160,520-(i%2)*90,170+i*160,520-(i%2)*90,'bouncy');fans.push({x:960,y:300,dx:-1,dy:0});goals.push({x:500,y:120,n:0,fl:0});rain();info('🟣 Батуты подбрасывают шарики снова и снова! Сможет ли кто-то допрыгнуть до корзины наверху?');},
+ 'Портальная фабрика 🌀':()=>{tubes.push({x:80,y:80,dx:1,dy:0,sp:220,every:.35,t:0,sz:0});S(40,150,400,220,'conv');S(400,220,420,262);S(456,165,456,292);ports.push({ax:428,ay:305,bx:850,by:80});S(780,160,945,195,'ice');S(985,100,985,330);S(960,320,620,400,'conv');spins.push({x:500,y:450,r:62,a:0,w:1.6});goals.push({x:420,y:548,n:0,fl:0});goals.push({x:610,y:548,n:0,fl:0});info('🌀 Конвейер везёт шарики в портал, а дальше — мельница!');},
+ 'Вади после дождя 🏜':()=>{S(0,150,330,250);S(300,290,700,360,'ice');S(980,380,600,470);S(980,300,980,390);S(660,515,330,545);goals.push({x:260,y:552,n:0,fl:0});rain();rain();info('🏜 В Омане вади — это сухое русло. После редкого дождя по нему бежит бурный поток! Направь шарики-капли в корзину.');}};
+for(const n in SCENES){const b=document.createElement('button');b.className='btn';b.textContent=n;b.onclick=()=>{clearAll();SCENES[n]();};$('scenes').appendChild(b);}
+// ---------- сохранение ----------
+function save(){try{localStorage.setItem('marbles_v1',JSON.stringify({segs,bumps,tubes,fans,ports,goals:goals.map(q=>({x:q.x,y:q.y,n:0})),spins,floor,bsize}));}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem('marbles_v1'));if(!s)return false;const cnt=s.segs.length+s.bumps.length+s.tubes.length+s.fans.length+s.ports.length+s.goals.length+s.spins.length;if(!cnt)return false;({segs,bumps,tubes,fans,ports,goals,spins}=s);floor=s.floor!==false;bsize=s.bsize??1;info('🔮 Твоя горка сохранилась! Продолжай строить.');return true;}catch(e){return false;}}
+setInterval(save,3000);addEventListener('beforeunload',save);
+// ---------- цикл ----------
+let last=performance.now();function loop(now){const dt=Math.min(.033,(now-last)/1000);last=now;if(!paused)upd(dt);render();requestAnimationFrame(loop);}
+if(!load())SCENES['Портальная фабрика 🌀']();$('floorB').classList.toggle('on',floor);buildTools();buildSizes();if(!$('info').innerHTML)info('<b>🪵 Горка</b> — '+TOOLS.ramp[1]);
+requestAnimationFrame(loop);
+</script></body></html>
+
+</body></html>
