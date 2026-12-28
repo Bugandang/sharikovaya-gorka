@@ -16,13 +16,13 @@ async function open(ctx, body = html) {
   return page;
 }
 // account — память одного игрока на «сервере», общая для его устройств
-async function iuContext(account) {
-  const ctx = await browser.newContext({viewport: {width: 1280, height: 720}});
+async function iuContext(account, touch = false) {
+  const ctx = await browser.newContext(touch ? {viewport: {width: 390, height: 844}, hasTouch: true, isMobile: true} : {viewport: {width: 1280, height: 720}});
   await ctx.exposeFunction('mockWrite', (k, v) => { account.data[k] = v; account.writes++; });
   await ctx.exposeFunction('mockRead', () => account.data);
   await ctx.addInitScript(data => {
-    const m = new Map(Object.entries(data));
-    globalThis.IUArena = {gameId: 'g', playerId: 'p', on() {}, storage: {getItem: k => m.get(k) ?? null, setItem: (k, v) => { m.set(k, v); mockWrite(k, v); }}};
+    const m = new Map(Object.entries(data)), saved = []; let rev = 0;
+    globalThis.IUArena = {gameId: 'g', playerId: 'p', on(e, f) { if (e === 'saved') saved.push(f); }, storage: {getItem: k => m.get(k) ?? null, setItem: (k, v) => { m.set(k, v); mockWrite(k, v).then(() => saved.forEach(f => f({rev: ++rev}))); }}};
   }, {...account.data});
   return ctx;
 }
@@ -35,6 +35,30 @@ async function build(page) {
   await page.click('#tools button:nth-child(7)'); await page.mouse.click(r.x + 200, r.y + 60);
   await page.click('#sizes button:nth-child(3)');
 }
+
+// Порядок проверки Arena: старт, стрелка, save(), новое окно на другом экране, progress() до первого нажатия.
+for (const touch of [false, true]) test('IU: восстановление сразу после старта, ' + (touch ? 'телефон → компьютер' : 'компьютер → телефон'), {timeout: 30000}, async () => {
+  const acc = {data: {}, writes: 0}, a = await open(await iuContext(acc, touch)), fresh = await progress(a);
+  // Точка без единого действия тоже должна записаться
+  await a.evaluate(() => IUArenaTest.save()); assert.equal(acc.writes, 1);
+  assert.equal(await progress(await open(await iuContext(acc, !touch))), fresh);
+  await a.locator('[data-iu-start]').click(); if (!touch) await a.keyboard.press('ArrowRight');
+  await a.waitForTimeout(700);
+  const before = acc.writes; await a.evaluate(() => IUArenaTest.save());
+  assert.ok(acc.writes > before, 'save() ничего не записал'); // запись подтверждена до ответа save()
+  const saved = await progress(a); assert.notEqual(saved, fresh);
+  const b = await open(await iuContext(acc, !touch));
+  assert.equal(await progress(b), saved);
+  assert.equal(await b.locator('#tools .on').innerText(), '🔮 Шарик');
+  // Кнопка старта отвечает и после восстановления
+  const st = await b.evaluate(() => IUArenaTest.state()); await b.locator('[data-iu-start]').click();
+  assert.notEqual(await b.evaluate(() => IUArenaTest.state()), st);
+});
+
+test('IU: сохранение прошлой версии открывается', async () => {
+  const p = await open(await iuContext({data: {'progress.v1': '{"v":1,"segs":[{"x1":1,"y1":2,"x2":300,"y2":4,"k":"ice","d":1}],"bumps":[],"tubes":[],"fans":[],"ports":[],"goals":[],"spins":[],"floor":false,"bsize":0}'}, writes: 0}));
+  assert.equal(await p.evaluate('[segs.length,floor,bsize,tool].join()'), '1,false,0,ramp');
+});
 
 test('IU: сохранение, новое устройство, второй игрок, старая вкладка', {timeout: 60000}, async () => {
   const one = {data: {}, writes: 0}, two = {data: {}, writes: 0};
@@ -65,6 +89,7 @@ test('сайт автора: сохранение оригинала откры�
   await o.close();
   const n = await open(ctx);
   const now = await n.evaluate(() => JSON.parse(snap()));
+  assert.equal('tool' in now, false);
   assert.equal(now.segs.length, was.segs.length); assert.equal(now.tubes.length, 1); assert.equal(now.bsize, 2);
   assert.ok(Math.abs(now.segs[0].x1 - was.segs[0].x1) < 1e-3);
   await build(n); await n.evaluate(() => save());

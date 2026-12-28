@@ -142,7 +142,7 @@ function endDrag(){if(!drag)return;const d=drag;const L=Math.hypot(d.x-d.x0,d.y-
 cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',endDrag);
 // ---------- интерфейс ----------
 function info(t){$('info').innerHTML=t;}
-function buildTools(){const el=$('tools');el.innerHTML='';for(const k in TOOLS){const b=document.createElement('button');b.className='btn'+(tool===k?' on':'');b.textContent=TOOLS[k][0];if(k=='ball')b.dataset.iuStart='';b.onclick=()=>{tool=k;pendPort=null;buildTools();info('<b>'+TOOLS[k][0]+'</b> — '+TOOLS[k][1]);};el.appendChild(b);}}
+function buildTools(){const el=$('tools');el.innerHTML='';for(const k in TOOLS){const b=document.createElement('button');b.className='btn'+(tool===k?' on':'');b.textContent=TOOLS[k][0];if(k=='ball')b.dataset.iuStart='';b.onclick=()=>{turn++;tool=k;pendPort=null;buildTools();info('<b>'+TOOLS[k][0]+'</b> — '+TOOLS[k][1]);};el.appendChild(b);}}
 function buildSizes(){const el=$('sizes');el.innerHTML='';['Малые','Средние','Большие'].forEach((n,i)=>{const b=document.createElement('button');b.className='btn'+(bsize===i?' on':'');b.textContent=['•','●','⬤'][i]+' '+n;b.onclick=()=>{bsize=i;buildSizes();};el.appendChild(b);});}
 function rain(){turn++;for(let k=0;k<30;k++)addBall(40+rnd()*(W-80),-10-rnd()*200,(rnd()-.5)*60,0);}
 $('rain').onclick=rain;
@@ -182,9 +182,12 @@ function snap(){return JSON.stringify({v:1,
  fans:fans.map(f=>({x:r4(f.x),y:r4(f.y),dx:r4(f.dx),dy:r4(f.dy)})),
  ports:ports.map(p=>({ax:r4(p.ax),ay:r4(p.ay),bx:r4(p.bx),by:r4(p.by)})),
  goals:goals.map(q=>({x:r4(q.x),y:r4(q.y),n:0})),
- spins:spins.map(s=>({x:r4(s.x),y:r4(s.y),r:s.r,a:0,w:s.w})),floor,bsize});}
+ spins:spins.map(s=>({x:r4(s.x),y:r4(s.y),r:s.r,a:0,w:s.w})),floor,bsize,...(iu?{tool}:{})});} // инструмент помним только в IU, сайт хранит прежний набор
 // Пишем только после изменений: забытая старая вкладка не затрёт свежую горку.
 function save(){if(REC||locked)return;const s=snap();if(s===savedKey)return;try{store().setItem(SAVE_KEY,s);savedKey=seenRaw=s;}catch(e){}}
+// Контрольная точка: пишем, даже если горка не менялась, и ждём подтверждения IU.
+let onSaved=[];if(iu&&iu.on)iu.on('saved',()=>{for(const f of onSaved.splice(0))f();});
+function checkpoint(){return new Promise(done=>{if(!iu||locked||REC){save();done();return;}onSaved.push(done);setTimeout(done,3000);savedKey='';save();});}
 // Из сохранения берём только детали с правильными числами.
 function clean(s){const num=(v,a,b)=>typeof v=='number'&&v>=a&&v<=b,P=v=>num(v,-1e4,1e4),U=v=>num(v,-1.001,1.001);
  const list=(a,ok,mk)=>(Array.isArray(a)?a:[]).slice(0,2e4).filter(o=>o&&typeof o=='object'&&ok(o)).map(mk);
@@ -197,15 +200,15 @@ function clean(s){const num=(v,a,b)=>typeof v=='number'&&v>=a&&v<=b,P=v=>num(v,-
   spins:list(s.spins,o=>P(o.x)&&P(o.y)&&num(o.r,5,300)&&num(o.w,-20,20),o=>({x:o.x,y:o.y,r:o.r,a:num(o.a,-1e9,1e9)?o.a:0,w:o.w}))};}
 function load(){try{const raw=store().getItem(SAVE_KEY);seenRaw=raw;const s=JSON.parse(raw);if(!s||typeof s!='object')return false;
  if(s.v!==undefined&&s.v!==1){locked=true;return false;} // сохранение из более новой версии не трогаем
- const c=clean(s);if(!Object.values(c).some(a=>a.length))return false;({segs,bumps,tubes,fans,ports,goals,spins}=c);floor=s.floor!==false;bsize=[0,1,2].includes(s.bsize)?s.bsize:1;hist=[];pendPort=null;savedKey=snap();info('🔮 Твоя горка сохранилась! Продолжай строить.');return true;}catch(e){return false;}}
+ const c=clean(s);if(!Object.values(c).some(a=>a.length))return false;({segs,bumps,tubes,fans,ports,goals,spins}=c);floor=s.floor!==false;bsize=[0,1,2].includes(s.bsize)?s.bsize:1;if(iu&&typeof s.tool=='string'&&Object.hasOwn(TOOLS,s.tool))tool=s.tool;hist=[];pendPort=null;savedKey=snap();info('🔮 Твоя горка сохранилась! Продолжай строить.');return true;}catch(e){return false;}}
 // Вернулись во вкладку, где ничего не меняли, а горку уже перестроили в другой: берём свежую.
-function refresh(){if(REC||locked||drag||snap()!==savedKey)return;try{if(store().getItem(SAVE_KEY)===seenRaw)return;}catch(e){return;}if(load()){$('floorB').classList.toggle('on',floor);buildSizes();}}
+function refresh(){if(REC||locked||drag||snap()!==savedKey)return;try{if(store().getItem(SAVE_KEY)===seenRaw)return;}catch(e){return;}if(load()){$('floorB').classList.toggle('on',floor);buildTools();buildSizes();}}
 if(!REC){setInterval(save,3000);addEventListener('beforeunload',save);
  document.addEventListener('visibilitychange',()=>{playing();if(document.hidden)save();else refresh();});}
 // Проверка IU Arena вызывает обычные функции игры.
 globalThis.IUArenaTest={
  state:()=>[tool,bsize,paused?'pause':'play',floor?'floor':'nofloor',moon?'moon':'earth',turn].join(':'),
- save,
+ save:checkpoint,
  progress:()=>{const s=snap();let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return[segs,bumps,tubes,fans,ports,goals,spins].map(a=>a.length).join('-')+':'+h.toString(36);}};
 // ---------- цикл ----------
 let last=performance.now();function loop(now){const dt=Math.min(.033,(now-last)/1000);last=now;if(!paused)upd(dt);render();requestAnimationFrame(loop);}
