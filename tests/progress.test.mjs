@@ -17,7 +17,7 @@ async function open(ctx, body = html) {
 }
 // account — память одного игрока на «сервере», общая для его устройств
 async function iuContext(account, touch = false) {
-  const ctx = await browser.newContext(touch ? {viewport: {width: 390, height: 844}, hasTouch: true, isMobile: true} : {viewport: {width: 1280, height: 720}});
+  const ctx = await browser.newContext(touch ? {locale: 'ru-RU', viewport: {width: 390, height: 844}, hasTouch: true, isMobile: true} : {locale: 'ru-RU', viewport: {width: 1280, height: 720}});
   await ctx.exposeFunction('mockWrite', (k, v) => { account.data[k] = v; account.writes++; });
   await ctx.exposeFunction('mockRead', () => account.data);
   await ctx.addInitScript(data => {
@@ -82,7 +82,7 @@ test('IU: сохранение, новое устройство, второй и
 });
 
 test('сайт автора: сохранение оригинала открывается в новой версии', {timeout: 60000}, async () => {
-  const ctx = await browser.newContext({viewport: {width: 1280, height: 720}});
+  const ctx = await browser.newContext({locale: 'ru-RU', viewport: {width: 1280, height: 720}});
   const o = await open(ctx, original());
   await build(o); await o.waitForTimeout(3300);
   const was = await o.evaluate(() => JSON.parse(localStorage.marbles_v1));

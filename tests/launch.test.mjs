@@ -55,7 +55,7 @@ for (const touch of [false, true])
 
 for (const viewport of SIZES) test('без сети: шрифт, игра, результат, пауза ' + viewport.width, {timeout: 60000}, async () => {
   const touch = viewport.width < 500, errors = [];
-  const ctx = await browser.newContext({viewport, hasTouch: touch, isMobile: touch, offline: true});
+  const ctx = await browser.newContext({locale: 'ru-RU', viewport, hasTouch: touch, isMobile: touch, offline: true});
   const page = await ctx.newPage();
   page.on('pageerror', e => errors.push(e.message));
   page.on('console', m => m.type() === 'error' && errors.push(m.text()));

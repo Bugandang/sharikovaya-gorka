@@ -1,11 +1,15 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="iu:title:ru" content="Шариковая Горка">
+<meta name="iu:title:en" content="Marble Run">
+<meta name="iu:title:ar" content="منحدر الكرات">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Шариковая Горка</title>
 <link rel="stylesheet" href="fonts.css">
 <style>
 :root{color-scheme:light;--ink:#2a1a40;--mut:#7a6090;--acc:#ff5a8a}
 *{box-sizing:border-box}
-html,body{margin:0;min-height:100%;background:#fff3dc;color:var(--ink);font-family:'Nunito',system-ui,sans-serif}
+html,body{margin:0;min-height:100%;background:#fff3dc;color:var(--ink);font-family:'Nunito','Baloo Bhaijaan 2',system-ui,sans-serif}
 body{font-size:14px}
 .wrap{max-width:1260px;margin:0 auto;padding:10px 14px 20px}
 h1{margin:2px 0 8px;font-weight:900;font-size:clamp(24px,4.5vw,38px);text-align:center;color:#6a3ac8}
@@ -17,39 +21,59 @@ h1 em{font-style:normal;color:var(--acc)}
 .panel{background:#fff;border:3px solid var(--ink);border-radius:14px;padding:8px;box-shadow:3px 4px 0 var(--ink);margin-bottom:10px}
 .panel h4{margin:2px 0 6px;font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:5px}
-.btn{font:inherit;font-weight:900;font-size:12.5px;border:2.5px solid var(--ink);border-radius:10px;padding:6px 6px;cursor:pointer;background:#fff;color:var(--ink);text-align:left;line-height:1.15}
+.btn{font:inherit;font-weight:900;font-size:12.5px;border:2.5px solid var(--ink);border-radius:10px;padding:6px 6px;cursor:pointer;background:#fff;color:var(--ink);text-align:start;line-height:1.15}
 .btn:hover{background:#f6eeff}.btn.on{background:#7a4ae8;color:#fff}
 .row{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:5px}
 .row .btn{flex:1;text-align:center}
 #info{font-size:14px;font-weight:800;line-height:1.5;min-height:44px}
 #info b{color:#7a4ae8}
+/* Язык: значок в углу, поверх него невидимый родной список */
+.wrap{position:relative}
+#langBox{position:absolute;top:10px;right:14px;width:36px;height:36px;border:2.5px solid var(--ink);border-radius:10px;background:#fff;display:grid;place-items:center;font-size:19px}
+#langBox:focus-within{outline:3px solid var(--acc)}
+#lang{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font:inherit;font-size:16px}
+@media(max-width:360px){h1{font-size:20px}}
+/* Арабский: справа налево идёт только текст, расположение поля и кнопок прежнее */
+[dir=rtl] .main,[dir=rtl] .grid,[dir=rtl] .row{direction:ltr}
+[dir=rtl] .btn,[dir=rtl] h4,[dir=rtl] #info{direction:rtl}
+[dir=rtl] h4{letter-spacing:0}
 </style></head><body>
 <div class="wrap">
-<h1>🔮 Шариковая <em>Горка</em></h1>
+<h1 data-iu-i18n>🔮 <span data-t="title1"></span> <em data-t="title2"></em></h1>
+<div id="langBox">🌐<select id="lang"></select></div>
 <div class="main">
- <div><div id="cvWrap"><canvas id="cv" width="1000" height="620"></canvas></div><div class="panel" style="margin-top:12px" id="info"></div></div>
+ <div><div id="cvWrap"><canvas id="cv" role="img" data-iu-i18n width="1000" height="620"></canvas></div><div class="panel" style="margin-top:12px" id="info"></div></div>
  <div>
-  <div class="panel"><h4>Строить</h4><div class="grid" id="tools"></div></div>
-  <div class="panel"><h4>Размер шариков</h4><div class="row" id="sizes"></div></div>
-  <div class="panel"><h4>Управление</h4>
-   <div class="row"><button class="btn" id="rain">🌧 Дождь шариков</button></div>
-   <div class="row"><button class="btn" id="undo">↩ Отменить</button><button class="btn" id="pause">⏸ Пауза</button></div>
-   <div class="row"><button class="btn" id="floorB">🟫 Пол</button><button class="btn" id="moon">🌙 Луна</button></div>
-   <div class="row"><button class="btn" id="clrB">🧹 Убрать шарики</button><button class="btn" id="clrA">🗑 Всё</button></div></div>
-  <div class="panel"><h4>Готовые горки</h4><div class="grid" id="scenes" style="grid-template-columns:1fr"></div></div>
+  <div class="panel"><h4 data-t="build"></h4><div class="grid" id="tools"></div></div>
+  <div class="panel"><h4 data-t="sizes" data-iu-i18n></h4><div class="row" id="sizes"></div></div>
+  <div class="panel"><h4 data-t="controls"></h4>
+   <div class="row"><button class="btn" id="rain" data-t="rain"></button></div>
+   <div class="row"><button class="btn" id="undo" data-t="undo"></button><button class="btn" id="pause" data-t="pause"></button></div>
+   <div class="row"><button class="btn" id="floorB" data-t="floor"></button><button class="btn" id="moon" data-t="moon"></button></div>
+   <div class="row"><button class="btn" id="clrB" data-t="clearBalls"></button><button class="btn" id="clrA" data-t="clearAll"></button></div></div>
+  <div class="panel"><h4 data-t="ready"></h4><div class="grid" id="scenes" style="grid-template-columns:1fr"></div></div>
  </div>
 </div></div>
+<script src="lang.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const REC=globalThis.IUArenaRecording===true; // запись трейлера, см. demo.js
 let rnd=Math.random;
+const iu=globalThis.IUArena; // в Arena храним всё в IUArena.storage, на своём сайте — в localStorage
+const store=()=>iu?iu.storage:localStorage;
+// Язык: явный выбор игрока, иначе язык Arena, иначе язык браузера, иначе английский.
+const LANG_KEY=iu?'language.v1':'marbles_lang',known=c=>Object.hasOwn(TEXT,c);
+let langPick='auto';try{const c=REC?null:store().getItem(LANG_KEY);if(known(c))langPick=c;}catch(e){}
+function autoLang(){for(const c of[iu&&iu.language,...(navigator.languages||[navigator.language])]){const k=String(c||'').toLowerCase().split(/[-_]/)[0];if(known(k))return k;}return'en';}
+let lang=langPick=='auto'?autoLang():langPick;
+const t=(k,v={})=>TEXT[lang][k].replace(/\{(\w+)\}/g,(_,n)=>v[n]);
 const cv=$('cv');let g=cv.getContext('2d');const W=1000,H=620,TH=4;
 let segs=[],bumps=[],tubes=[],fans=[],ports=[],goals=[],spins=[],balls=[],parts=[];
 let tool='ramp',bsize=1,floor=true,moon=false,paused=false,T=0,score=0,hist=[],pendPort=null,turn=0;
 const SIZES=[7,11,16];
 const COLS=['#ff4f6a','#ffaa2a','#ffd83a','#4ad86a','#3ab0ff','#8a5aff','#ff6ad8','#2ad8c8'];
 const KIND={wall:{c:'#c8853e',e:.3,f:.0005},bouncy:{c:'#ff4f9a'},ice:{c:'#7ad8ff',e:.15,f:0},conv:{c:'#4a4a5a',e:.2,f:0}};
-const TOOLS={ramp:['🪵 Горка','Тяни мышкой — получится деревянная горка.'],pen:['✏️ Рисовать','Рисуй любую дорожку для шариков от руки!'],bouncy:['🟣 Батут','Шарики отскакивают от батута высоко-высоко!'],ice:['🧊 Лёд','По льду шарики катятся быстро, совсем без трения.'],conv:['➡️ Конвейер','Тяни в ту сторону, куда должна ехать лента.'],bump:['🔴 Отбойник','Круглый отбойник, как в пинболе: бум — и шарик летит!'],tube:['🧪 Труба','Труба сама выпускает шарики. Тяни, чтобы задать направление и силу.'],fan:['🌀 Вентилятор','Тяни в сторону, куда дуть. Ветер сдувает шарики!'],spin:['🎡 Мельница','Мельница крутится и подкидывает шарики.'],port:['🌀 Портал','Кликни два раза: вход и выход. Шарик телепортируется!'],goal:['🧺 Корзина','Поймай шарики в корзину — будут очки!'],ball:['🔮 Шарик','Кликай — появится шарик. Зажми — сыпь много!'],hand:['✋ Рука','Хватай шарик и кидай его!'],erase:['🧽 Ластик','Води по деталям, чтобы стереть их.']};
+const TOOLS=['ramp','pen','bouncy','ice','conv','bump','tube','fan','spin','port','goal','ball','hand','erase'];
 // ---------- физика ----------
 function addBall(x,y,vx=0,vy=0,r){balls.push({x,y,vx,vy,r:r||SIZES[bsize]*(.9+rnd()*.2),c:COLS[rnd()*COLS.length|0],pc:0,gin:0});if(balls.length>450)balls.splice(0,balls.length-450);}
 function colSeg(b,ax,ay,bx,by,kind,dir,cx,cy,w){const dx=bx-ax,dy=by-ay,l2=dx*dx+dy*dy;if(!l2)return;let t=((b.x-ax)*dx+(b.y-ay)*dy)/l2;t=t<0?0:t>1?1:t;const px=ax+dx*t,py=ay+dy*t;let nx=b.x-px,ny=b.y-py;const d2=nx*nx+ny*ny,R=b.r+TH;if(d2>=R*R||d2<1e-6)return;const d=Math.sqrt(d2);nx/=d;ny/=d;b.x=px+nx*R;b.y=py+ny*R;
@@ -93,6 +117,9 @@ function drawSeg(s){g.lineCap='round';const K=KIND[s.k];
  else if(s.k=='bouncy'){line(s.x1,s.y1,s.x2,s.y2,'#b02a6a',TH*2+3);line(s.x1,s.y1,s.x2,s.y2,K.c,TH*2);g.setLineDash([4,6]);line(s.x1,s.y1,s.x2,s.y2,'#fff',2);g.setLineDash([]);}
  else if(s.k=='ice'){line(s.x1,s.y1,s.x2,s.y2,'#3a9ad8',TH*2+2);line(s.x1,s.y1,s.x2,s.y2,K.c,TH*2);line(s.x1,s.y1-2,s.x2,s.y2-2,'rgba(255,255,255,.8)',2);}
  else{line(s.x1,s.y1,s.x2,s.y2,'#222',TH*2+3);g.setLineDash([6,6]);g.lineDashOffset=-T*40*s.d*(s.x2>s.x1?1:1);g.lineCap='butt';line(s.x1,s.y1,s.x2,s.y2,'#ffd83a',TH);g.setLineDash([]);g.lineCap='round';for(const e of[[s.x1,s.y1],[s.x2,s.y2]]){g.fillStyle='#888';g.beginPath();g.arc(e[0],e[1],5,0,7);g.fill();}}}
+const FONT='Nunito,"Baloo Bhaijaan 2",sans-serif';
+// Подписи, нарисованные на холсте, доступны и программам чтения с экрана.
+let lastLabel='';function label(a){const s=a.join('. ');if(s!==lastLabel)cv.setAttribute('aria-label',lastLabel=s);}
 function render(hud=true){g.fillStyle='#fffaf0';g.fillRect(0,0,W,H);g.strokeStyle='rgba(122,74,232,.07)';g.lineWidth=1;for(let x=0;x<W;x+=40){g.beginPath();g.moveTo(x,0);g.lineTo(x,H);g.stroke();}for(let y=0;y<H;y+=40){g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke();}
  if(floor){g.fillStyle='#c8853e';g.fillRect(0,H-6,W,6);}
  for(const f of fans){g.save();g.translate(f.x,f.y);g.rotate(Math.atan2(f.dy,f.dx));g.strokeStyle='rgba(90,170,255,.35)';g.lineWidth=2;for(let k=0;k<6;k++){const o=((T*260+k*45)%260);g.beginPath();g.moveTo(o,(k-2.5)*16);g.lineTo(o+22,(k-2.5)*16);g.stroke();}g.fillStyle='#5a6a7a';g.fillRect(-14,-30,10,60);g.fillStyle='#8ac8ff';for(let k=0;k<3;k++){const a=T*20+k*2.1;g.beginPath();g.ellipse(-4,Math.sin(a)*22,4,10*Math.abs(Math.cos(a))+2,0,0,7);g.fill();}g.restore();}
@@ -108,8 +135,8 @@ function render(hud=true){g.fillStyle='#fffaf0';g.fillRect(0,0,W,H);g.strokeStyl
  // превью
  if(drag&&drag.preview){const d=drag;if(['ramp','bouncy','ice','conv'].includes(tool)){g.globalAlpha=.6;drawSeg({x1:d.x0,y1:d.y0,x2:d.x,y2:d.y,k:tool=='ramp'?'wall':tool,d:1});g.globalAlpha=1;}else{g.strokeStyle='rgba(122,74,232,.6)';g.setLineDash([6,6]);g.lineWidth=3;g.beginPath();g.moveTo(d.x0,d.y0);g.lineTo(d.x,d.y);g.stroke();g.setLineDash([]);}}
  if(tool=='erase'&&mouse){g.strokeStyle='rgba(255,79,106,.6)';g.lineWidth=2;g.beginPath();g.arc(mouse[0],mouse[1],20,0,7);g.stroke();}
- if(hud){g.fillStyle='rgba(42,26,64,.8)';g.font='900 17px Nunito,sans-serif';g.textAlign='left';g.textBaseline='top';g.fillText('⭐ Очки: '+score+'   🔮 Шариков: '+balls.length,12,10);}
- if(paused){g.fillStyle='rgba(42,26,64,.5)';g.fillRect(0,0,W,H);g.fillStyle='#fff';g.font='900 42px Nunito,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('ПАУЗА',W/2,H/2-14);g.font='800 17px Nunito,sans-serif';g.fillText('P — продолжить   •   P P — убрать шарики и заново',W/2,H/2+26);}}
+ if(hud){g.fillStyle='rgba(42,26,64,.8)';g.font='900 17px '+FONT;g.textAlign='left';g.textBaseline='top';g.direction=lang=='ar'?'rtl':'ltr';const text=t('hud',{score,balls:balls.length});g.fillText(text,12,10);label(paused?[t('paused'),t('pauseHint'),text]:[text]);}
+ if(paused){g.fillStyle='rgba(42,26,64,.5)';g.fillRect(0,0,W,H);g.fillStyle='#fff';g.font='900 42px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillText(t('paused'),W/2,H/2-14);g.font='800 17px '+FONT;g.fillText(t('pauseHint'),W/2,H/2+26);}}
 // ---------- ввод ----------
 let drag=null,mouse=null,grab=null,lastBallT=0;
 function mpos(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H];}
@@ -141,9 +168,10 @@ function endDrag(){if(!drag)return;const d=drag;const L=Math.hypot(d.x-d.x0,d.y-
  drag=null;save();}
 cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',endDrag);
 // ---------- интерфейс ----------
-function info(t){$('info').innerHTML=t;}
-function buildTools(){const el=$('tools');el.innerHTML='';for(const k in TOOLS){const b=document.createElement('button');b.className='btn'+(tool===k?' on':'');b.textContent=TOOLS[k][0];if(k=='ball')b.dataset.iuStart='';b.onclick=()=>{turn++;tool=k;pendPort=null;buildTools();info('<b>'+TOOLS[k][0]+'</b> — '+TOOLS[k][1]);};el.appendChild(b);}}
-function buildSizes(){const el=$('sizes');el.innerHTML='';['Малые','Средние','Большие'].forEach((n,i)=>{const b=document.createElement('button');b.className='btn'+(bsize===i?' on':'');b.textContent=['•','●','⬤'][i]+' '+n;b.onclick=()=>{bsize=i;buildSizes();};el.appendChild(b);});}
+let infoText=null;function info(f){infoText=f;$('info').innerHTML=f();} // f — функция, чтобы подсказка менялась вместе с языком
+const toolInfo=k=>'<b>'+t('tool.'+k)+'</b> — '+t('hint.'+k);
+function buildTools(){const el=$('tools');el.innerHTML='';for(const k of TOOLS){const b=document.createElement('button');b.className='btn'+(tool===k?' on':'');b.textContent=t('tool.'+k);if(k=='ball')b.dataset.iuStart='';b.onclick=()=>{turn++;tool=k;pendPort=null;buildTools();info(()=>toolInfo(k));};el.appendChild(b);}}
+function buildSizes(){const el=$('sizes');el.innerHTML='';['small','medium','large'].forEach((n,i)=>{const b=document.createElement('button');b.className='btn'+(bsize===i?' on':'');b.textContent=['•','●','⬤'][i]+' '+t(n);b.onclick=()=>{bsize=i;buildSizes();};el.appendChild(b);});}
 function rain(){turn++;for(let k=0;k<30;k++)addBall(40+rnd()*(W-80),-10-rnd()*200,(rnd()-.5)*60,0);}
 $('rain').onclick=rain;
 $('undo').onclick=undo;function undo(){const h=hist.pop();if(!h)return;turn++;const i=h[0].indexOf(h[1]);if(i>=0)h[0].splice(i,1);}
@@ -153,26 +181,31 @@ let begun=false;function playing(){document.documentElement.dataset.iuPlaying=St
 function begin(){if(!begun){begun=true;playing();}}
 document.addEventListener('click',e=>{if(e.target.closest('button')){begin();save();}});
 $('pause').onclick=()=>setPause(!paused);
-$('floorB').onclick=()=>{floor=!floor;$('floorB').classList.toggle('on',floor);};$('moon').onclick=()=>{moon=!moon;$('moon').classList.toggle('on',moon);info(moon?'🌙 На Луне притяжение в 6 раз слабее, чем на Земле — шарики летают медленно и высоко!':'🌍 Снова земная гравитация.');};
+$('floorB').onclick=()=>{floor=!floor;$('floorB').classList.toggle('on',floor);};$('moon').onclick=()=>{moon=!moon;$('moon').classList.toggle('on',moon);const k=moon?'moonOn':'moonOff';info(()=>t(k));};
 $('clrB').onclick=()=>{turn++;balls=[];};$('clrA').onclick=()=>{clearAll();};
 function clearAll(){turn++;segs=[];bumps=[];tubes=[];fans=[];ports=[];goals=[];spins=[];balls=[];parts=[];hist=[];pendPort=null;score=0;}
-let lastP=0;addEventListener('keydown',e=>{if(e.target.tagName=='INPUT')return;
+let lastP=0;addEventListener('keydown',e=>{if(e.target.tagName=='INPUT'||e.target.tagName=='SELECT')return;
  if(e.code=='KeyP'){begin();const now=performance.now();if(now-lastP<400&&paused){balls=[];score=0;for(const q of goals)q.n=0;setPause(false);lastP=0;}else{setPause(!paused);lastP=now;}}
  if(e.code=='Space'){e.preventDefault();begin();rain();}
  if((e.ctrlKey||e.metaKey)&&e.code=='KeyZ'){e.preventDefault();begin();undo();save();}});
 // ---------- сценки ----------
 const S=(x1,y1,x2,y2,k='wall',d=1)=>segs.push({x1,y1,x2,y2,k,d});
 const SCENES={
- 'Зигзаг 〰️':()=>{tubes.push({x:80,y:60,dx:1,dy:0,sp:120,every:.7,t:0,sz:1});for(let i=0;i<3;i++){const y=110+i*140;if(i%2==0)S(40,y,860,y+110);else S(960,y,140,y+110);}S(960,90,960,380);S(40,150,40,420);goals.push({x:915,y:548,n:0,fl:0});info('〰️ Шарики катятся зигзагом вниз прямо в корзину. Добавь свои горки и батуты!');},
- 'Пинбол 🔴':()=>{tubes.push({x:500,y:50,dx:0,dy:1,sp:80,every:.4,t:0,sz:1});for(let r=0;r<4;r++)for(let c=0;c<(r%2?5:6);c++)bumps.push({x:(r%2?190:110)+c*160,y:160+r*85,r:22,fl:0});S(0,440,440,548,'bouncy');S(1000,440,560,548,'bouncy');goals.push({x:500,y:548,n:0,fl:0});info('🔴 Пинбол! Отбойники подкидывают шарики. Сколько попадёт в корзину?');},
- 'Батут-шоу 🟣':()=>{for(let i=0;i<6;i++)S(60+i*160,520-(i%2)*90,170+i*160,520-(i%2)*90,'bouncy');fans.push({x:960,y:300,dx:-1,dy:0});goals.push({x:500,y:120,n:0,fl:0});rain();info('🟣 Батуты подбрасывают шарики снова и снова! Сможет ли кто-то допрыгнуть до корзины наверху?');},
- 'Портальная фабрика 🌀':()=>{tubes.push({x:80,y:80,dx:1,dy:0,sp:220,every:.35,t:0,sz:0});S(40,150,400,220,'conv');S(400,220,420,262);S(456,165,456,292);ports.push({ax:428,ay:305,bx:850,by:80});S(780,160,945,195,'ice');S(985,100,985,330);S(960,320,620,400,'conv');spins.push({x:500,y:450,r:62,a:0,w:1.6});goals.push({x:420,y:548,n:0,fl:0});goals.push({x:610,y:548,n:0,fl:0});info('🌀 Конвейер везёт шарики в портал, а дальше — мельница!');},
- 'Вади после дождя 🏜':()=>{S(0,150,330,250);S(300,290,700,360,'ice');S(980,380,600,470);S(980,300,980,390);S(660,515,330,545);goals.push({x:260,y:552,n:0,fl:0});rain();rain();info('🏜 В Омане вади — это сухое русло. После редкого дождя по нему бежит бурный поток! Направь шарики-капли в корзину.');}};
-for(const n in SCENES){const b=document.createElement('button');b.className='btn';b.textContent=n;b.onclick=()=>{clearAll();SCENES[n]();};$('scenes').appendChild(b);}
+ zigzag:()=>{tubes.push({x:80,y:60,dx:1,dy:0,sp:120,every:.7,t:0,sz:1});for(let i=0;i<3;i++){const y=110+i*140;if(i%2==0)S(40,y,860,y+110);else S(960,y,140,y+110);}S(960,90,960,380);S(40,150,40,420);goals.push({x:915,y:548,n:0,fl:0});info(()=>t('about.zigzag'));},
+ pinball:()=>{tubes.push({x:500,y:50,dx:0,dy:1,sp:80,every:.4,t:0,sz:1});for(let r=0;r<4;r++)for(let c=0;c<(r%2?5:6);c++)bumps.push({x:(r%2?190:110)+c*160,y:160+r*85,r:22,fl:0});S(0,440,440,548,'bouncy');S(1000,440,560,548,'bouncy');goals.push({x:500,y:548,n:0,fl:0});info(()=>t('about.pinball'));},
+ show:()=>{for(let i=0;i<6;i++)S(60+i*160,520-(i%2)*90,170+i*160,520-(i%2)*90,'bouncy');fans.push({x:960,y:300,dx:-1,dy:0});goals.push({x:500,y:120,n:0,fl:0});rain();info(()=>t('about.show'));},
+ factory:()=>{tubes.push({x:80,y:80,dx:1,dy:0,sp:220,every:.35,t:0,sz:0});S(40,150,400,220,'conv');S(400,220,420,262);S(456,165,456,292);ports.push({ax:428,ay:305,bx:850,by:80});S(780,160,945,195,'ice');S(985,100,985,330);S(960,320,620,400,'conv');spins.push({x:500,y:450,r:62,a:0,w:1.6});goals.push({x:420,y:548,n:0,fl:0});goals.push({x:610,y:548,n:0,fl:0});info(()=>t('about.factory'));},
+ wadi:()=>{S(0,150,330,250);S(300,290,700,360,'ice');S(980,380,600,470);S(980,300,980,390);S(660,515,330,545);goals.push({x:260,y:552,n:0,fl:0});rain();rain();info(()=>t('about.wadi'));}};
+for(const n in SCENES){const b=document.createElement('button');b.className='btn';b.dataset.t='scene.'+n;b.onclick=()=>{clearAll();SCENES[n]();};$('scenes').appendChild(b);}
+// ---------- язык ----------
+function applyLang(){const d=document.documentElement;d.lang=lang;d.dir=lang=='ar'?'rtl':'ltr';document.title=t('title1')+' '+t('title2');
+ for(const e of document.querySelectorAll('[data-t]'))e.textContent=t(e.dataset.t);buildTools();buildSizes();if(infoText)info(infoText);
+ $('lang').options[0].textContent=t('auto');$('lang').setAttribute('aria-label',t('language'));$('lang').value=langPick;}
+function setLang(pick,remember){const c=known(pick)?pick:'auto';lang=c=='auto'?autoLang():c;if(remember){langPick=c;try{store().setItem(LANG_KEY,c);}catch(e){}}applyLang();}
+for(const c of['auto',...Object.keys(LANGS)])$('lang').add(new Option(LANGS[c]||'',c));
+$('lang').onchange=e=>{setLang(e.target.value,true);e.target.blur();};
 // ---------- сохранение ----------
-// В IU Arena пишем в IUArena.storage, на своём сайте — в localStorage, как раньше.
-const iu=globalThis.IUArena,SAVE_KEY=iu?'progress.v1':'marbles_v1';
-const store=()=>iu?iu.storage:localStorage;
+const SAVE_KEY=iu?'progress.v1':'marbles_v1';
 let savedKey='',seenRaw=null,locked=false;
 const r4=v=>Math.round(v*1e4)/1e4;
 function snap(){return JSON.stringify({v:1,
@@ -200,7 +233,7 @@ function clean(s){const num=(v,a,b)=>typeof v=='number'&&v>=a&&v<=b,P=v=>num(v,-
   spins:list(s.spins,o=>P(o.x)&&P(o.y)&&num(o.r,5,300)&&num(o.w,-20,20),o=>({x:o.x,y:o.y,r:o.r,a:num(o.a,-1e9,1e9)?o.a:0,w:o.w}))};}
 function load(){try{const raw=store().getItem(SAVE_KEY);seenRaw=raw;const s=JSON.parse(raw);if(!s||typeof s!='object')return false;
  if(s.v!==undefined&&s.v!==1){locked=true;return false;} // сохранение из более новой версии не трогаем
- const c=clean(s);if(!Object.values(c).some(a=>a.length))return false;({segs,bumps,tubes,fans,ports,goals,spins}=c);floor=s.floor!==false;bsize=[0,1,2].includes(s.bsize)?s.bsize:1;if(iu&&typeof s.tool=='string'&&Object.hasOwn(TOOLS,s.tool))tool=s.tool;hist=[];pendPort=null;savedKey=snap();info('🔮 Твоя горка сохранилась! Продолжай строить.');return true;}catch(e){return false;}}
+ const c=clean(s);if(!Object.values(c).some(a=>a.length))return false;({segs,bumps,tubes,fans,ports,goals,spins}=c);floor=s.floor!==false;bsize=[0,1,2].includes(s.bsize)?s.bsize:1;if(iu&&typeof s.tool=='string'&&TOOLS.includes(s.tool))tool=s.tool;hist=[];pendPort=null;savedKey=snap();info(()=>t('restored'));return true;}catch(e){return false;}}
 // Вернулись во вкладку, где ничего не меняли, а горку уже перестроили в другой: берём свежую.
 function refresh(){if(REC||locked||drag||snap()!==savedKey)return;try{if(store().getItem(SAVE_KEY)===seenRaw)return;}catch(e){return;}if(load()){$('floorB').classList.toggle('on',floor);buildTools();buildSizes();}}
 if(!REC){setInterval(save,3000);addEventListener('beforeunload',save);
@@ -209,10 +242,12 @@ if(!REC){setInterval(save,3000);addEventListener('beforeunload',save);
 globalThis.IUArenaTest={
  state:()=>[tool,bsize,paused?'pause':'play',floor?'floor':'nofloor',moon?'moon':'earth',turn].join(':'),
  save:checkpoint,
+ // Открывает настоящую паузу и меняет язык тем же способом, что и список, но без записи.
+ async setLanguage(code){if(!known(code))throw Error('language');setPause(true);setLang(code,false);const f=c=>document.fonts.load(c+' 17px '+FONT,t('paused')+t('pauseHint')).catch(()=>{});await Promise.all([f(800),f(900)]);await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));},
  progress:()=>{const s=snap();let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return[segs,bumps,tubes,fans,ports,goals,spins].map(a=>a.length).join('-')+':'+h.toString(36);}};
 // ---------- цикл ----------
 let last=performance.now();function loop(now){const dt=Math.min(.033,(now-last)/1000);last=now;if(!paused)upd(dt);render();requestAnimationFrame(loop);}
-if(REC||!load()){SCENES['Портальная фабрика 🌀']();savedKey=snap();}playing();$('floorB').classList.toggle('on',floor);buildTools();buildSizes();if(!$('info').innerHTML)info('<b>🪵 Горка</b> — '+TOOLS.ramp[1]);
+if(REC||!load()){SCENES.factory();savedKey=snap();}playing();$('floorB').classList.toggle('on',floor);if(!infoText)info(()=>toolInfo('ramp'));applyLang();
 if(!REC)requestAnimationFrame(loop);
 </script>
 <script src="demo.js"></script>

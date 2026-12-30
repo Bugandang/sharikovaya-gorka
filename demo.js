@@ -23,7 +23,7 @@ if (REC) (() => {
   const SHOTS = [
     {tag: 'pinball-burst', act: 0, beats: 4, action: 'Шарики скачут между отбойниками пинбола', cues: [[0, 'hit'], [1, 'hit'], [2, 'jump'], [3, 'hit']],
       cam: [[170, 90, 660], [120, 100, 760]], warm: 4,
-      setup() { SCENES['Пинбол 🔴'](); rain(); }, play: [[1, rain]]},
+      setup() { SCENES.pinball(); rain(); }, play: [[1, rain]]},
     {tag: 'first-ramp', act: 0, beats: 8, action: 'Игрок проводит деревянную горку, и шарики катятся в корзину', cues: [[1, 'engine'], [3, 'bridge'], [6, 'ring']],
       cam: [[0, 57, 1000], [90, 90, 910]], warm: 1.5,
       setup() { tube(120, 90, 1, 0, 120, .35); goal(800, 548); }, play: pull(1, 3, 'ramp', 150, 260, 690, 500)},
@@ -32,19 +32,19 @@ if (REC) (() => {
       setup() { tube(170, 60, 0, 1, 60, .3); goal(665, 300); }, play: pull(1, 2.5, 'bouncy', 90, 470, 260, 505)},
     {tag: 'portal-factory', act: 1, beats: 8, action: 'Игрок ставит два портала, и шарики с конвейера телепортируются', cues: [[1, 'switch'], [2, 'switch'], [4, 'pass'], [6, 'ring']],
       cam: [[60, 57, 900], [0, 57, 1000]], warm: 2.2,
-      setup() { SCENES['Портальная фабрика 🌀'](); ports = []; }, play: [...tap(1, 'port', 428, 305), ...tap(2, 'port', 850, 80), [2.7, () => { ptr = null; }]]},
+      setup() { SCENES.factory(); ports = []; }, play: [...tap(1, 'port', 428, 305), ...tap(2, 'port', 850, 80), [2.7, () => { ptr = null; }]]},
     {tag: 'wind-and-mill', act: 2, beats: 8, action: 'Игрок включает вентилятор и ставит мельницу на пути шариков', cues: [[1, 'engine'], [2.5, 'boost'], [4, 'blade'], [6, 'hit']],
       cam: [[0, 57, 1000], [0, 170, 800]], warm: 1.2,
       setup() { tube(230, 60, 0, 1, 60, .2); goal(340, 548); }, play: [...pull(1, 2.5, 'fan', 130, 250, 260, 250), ...tap(4, 'spin', 420, 490), [4.6, () => { ptr = null; }]]},
     {tag: 'moon-jump', act: 2, beats: 8, action: 'Включается лунное притяжение, и шарики взлетают высоко', cues: [[0, 'jump'], [2, 'lift'], [4, 'jump'], [6, 'lift']],
       cam: [[100, 100, 800], [0, 20, 1000]], warm: 1.5,
-      setup() { SCENES['Батут-шоу 🟣'](); rain(); }, play: [[2, () => $('moon').onclick()], [3, rain]]},
+      setup() { SCENES.show(); rain(); }, play: [[2, () => $('moon').onclick()], [3, rain]]},
     {tag: 'wadi-flood', act: 3, beats: 8, action: 'Дождь шариков бежит по руслу вади к корзине', cues: [[0, 'skid'], [2, 'pass'], [4, 'boost'], [6, 'ring']],
       cam: [[0, 0, 1000], [120, 125, 880]], warm: 1,
-      setup() { SCENES['Вади после дождя 🏜'](); }, play: [[0, rain], [1, rain], [2, rain], [3, rain]]},
+      setup() { SCENES.wadi(); }, play: [[0, rain], [1, rain], [2, rain], [3, rain]]},
     {tag: 'basket-finale', act: 3, beats: 4, action: 'Поток шариков наполняет корзину, летят звёзды', cues: [[0, 'ring'], [1, 'ring'], [2, 'ring'], [3, 'finish']],
       cam: [[560, 372, 440], [480, 327, 520]], warm: 16,
-      setup() { SCENES['Зигзаг 〰️'](); tubes[0].every = .12; }, play: []}
+      setup() { SCENES.zigzag(); tubes[0].every = .12; }, play: []}
   ];
 
   let cur = -1, at = -1, now = 0, ptr = null;

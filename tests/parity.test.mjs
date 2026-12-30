@@ -46,7 +46,7 @@ async function checkParity(original, arena) {
 for (const viewport of SIZES) test('оригинал и сборка ' + viewport.width, {timeout: 110000}, async () => {
   const touch = viewport.width < 500;
   const open = async (url, body) => {
-    const ctx = await browser.newContext({viewport, hasTouch: touch, isMobile: touch}), page = await ctx.newPage();
+    const ctx = await browser.newContext({locale: 'ru-RU', viewport, hasTouch: touch, isMobile: touch}), page = await ctx.newPage();
     page.on('pageerror', e => { throw e; });
     await page.route(url, r => r.fulfill({contentType: 'text/html; charset=utf-8', body}));
     await page.goto(url); // оригиналу разрешён его внешний шрифт
@@ -65,6 +65,19 @@ for (const viewport of SIZES) test('оригинал и сборка ' + viewpor
     [...goals, ...bumps].forEach(o => { o.fl = 0; if ('n' in o) o.n = 0; });
     for (let i = 0; i < 24; i++) balls.push({x: 60 + i * 38, y: 40 + i % 5 * 30, vx: 40 - i * 3, vy: 0, r: SIZES[i % 3], c: COLS[i % 8], pc: 0, gin: 0, age: 1}); };
   const picture = pause => { paused = pause; render(); const url = cv.toDataURL(); paused = true; return url; }; // без await: живой кадр не вклинится
+  // Chromium иногда по-разному сглаживает строку подсказки на паузе: две копии самого оригинала расходились в 8 случаях из 36.
+  // Поэтому слабое отличие (до 48 из 255) допустимо только внутри этой строки, всё остальное — точно.
+  const samePause = async what => {
+    const [x, y] = await both(p => p.evaluate(picture, true));
+    if (x === y) return;
+    const d = await pages[1].evaluate(async ([x, y]) => {
+      const px = async u => { const i = new Image(); i.src = u; await i.decode(); const c = new OffscreenCanvas(W, H).getContext('2d'); c.drawImage(i, 0, 0); return c.getImageData(0, 0, W, H).data; };
+      const X = await px(x), Y = await px(y); let max = 0, out = 0;
+      for (let i = 0; i < X.length; i++) { const e = Math.abs(X[i] - Y[i]); if (!e) continue; max = Math.max(max, e); const a = (i >> 2) % W, b = (i >> 2) / W | 0; if (a < 275 || a > 725 || b < 326 || b > 346) out++; }
+      return {max, out};
+    }, [x, y]);
+    assert.ok(d.out === 0 && d.max <= 48, 'Отличие от оригинала: ' + what + JSON.stringify(d));
+  };
   const parts_ = () => JSON.stringify([segs, bumps, tubes, fans, ports, goals, spins, floor, moon, bsize]);
   // 4 секунды физики без случайных чисел: трубы выключены, частицы на шарики не влияют.
   const simulate = () => { const t = tubes; tubes = []; for (let i = 0; i < 240; i++) upd(1 / 60); tubes = t; const r = balls.map(b => [b.x, b.y, b.vx, b.vy]); return JSON.stringify([r, score, goals.map(q => q.n)]); };
@@ -72,7 +85,7 @@ for (const viewport of SIZES) test('оригинал и сборка ' + viewpor
     await checkParity(...pages);
     await both(p => p.evaluate(freeze));
     if (shot) await both((p, i) => p.screenshot({path: join(SHOTS, `${name}-${viewport.width}-${i ? 'arena' : 'original'}.png`), fullPage: true}));
-    await same(name + ': детали', parts_); await same(name + ': пауза', picture, true);
+    await same(name + ': детали', parts_); await samePause(name + ': пауза');
     await same(name + ': раскладка', layout);
     await same(name + ': рисунок', picture, false);
     const end = await same(name + ': физика', simulate);
